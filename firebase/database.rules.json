@@ -1,0 +1,44 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sessionAccess": {
+      "$sessionId": {
+        ".read": "auth != null && root.child('sessionAccess').child($sessionId).child(auth.uid).val() === true",
+        ".write": false,
+        "$uid": {
+          ".read": false,
+          ".write": false
+        }
+      }
+    },
+    "signalling": {
+      "$sessionId": {
+        ".read": "auth != null && root.child('sessionAccess').child($sessionId).child(auth.uid).val() === true",
+        ".write": "auth != null && root.child('sessionAccess').child($sessionId).child(auth.uid).val() === true",
+        "offer": {
+          ".validate": "newData.hasChildren(['type', 'sdp']) && newData.child('type').val() === 'offer' && newData.child('sdp').isString() && newData.child('sdp').val().length <= 100000"
+        },
+        "answer": {
+          ".validate": "newData.hasChildren(['type', 'sdp']) && newData.child('type').val() === 'answer' && newData.child('sdp').isString() && newData.child('sdp').val().length <= 100000"
+        },
+        "offerCandidates": {
+          "$candidateId": {
+            ".validate": "newData.hasChildren(['candidate']) && newData.child('candidate').isString() && newData.child('candidate').val().length <= 4096"
+          }
+        },
+        "answerCandidates": {
+          "$candidateId": {
+            ".validate": "newData.hasChildren(['candidate']) && newData.child('candidate').isString() && newData.child('candidate').val().length <= 4096"
+          }
+        }
+      }
+    },
+    "presence": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
